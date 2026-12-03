@@ -1,0 +1,195 @@
+{
+  "name": "tagify-pro",
+  "displayName": "Tagify Pro",
+  "description": "Next-generation paired tag editing for VS Code: instant rename, matching-tag highlight, wrap, unwrap and jump. HTML, XML, JSX, TSX, Vue, Svelte, Astro, PHP and more.",
+  "version": "1.0.0",
+  "publisher": "radwanalmsora",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "author": {
+    "name": "Radwan Almsora",
+    "url": "https://github.com/radwanalmsora"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/radwanalmsora/tagify-pro.git"
+  },
+  "bugs": {
+    "url": "https://github.com/radwanalmsora/tagify-pro/issues"
+  },
+  "homepage": "https://github.com/radwanalmsora/tagify-pro#readme",
+  "galleryBanner": {
+    "color": "#0B1020",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Formatters",
+    "Other"
+  ],
+  "keywords": [
+    "auto rename tag",
+    "rename tag",
+    "html",
+    "xml",
+    "jsx",
+    "tsx",
+    "vue",
+    "svelte",
+    "astro",
+    "php",
+    "blade",
+    "paired tag",
+    "tag",
+    "wrap",
+    "unwrap"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "tagifyPro.toggle",
+        "title": "Toggle Auto Sync",
+        "category": "Tagify Pro",
+        "icon": "$(tag)"
+      },
+      {
+        "command": "tagifyPro.renameTag",
+        "title": "Rename Tag Pair",
+        "category": "Tagify Pro"
+      },
+      {
+        "command": "tagifyPro.wrapWithTag",
+        "title": "Wrap Selection With Tag",
+        "category": "Tagify Pro"
+      },
+      {
+        "command": "tagifyPro.unwrapTag",
+        "title": "Unwrap Tag (Remove Surrounding Tags)",
+        "category": "Tagify Pro"
+      },
+      {
+        "command": "tagifyPro.jumpToMatchingTag",
+        "title": "Jump To Matching Tag",
+        "category": "Tagify Pro"
+      },
+      {
+        "command": "tagifyPro.selectElementContent",
+        "title": "Select Element Content (Expand)",
+        "category": "Tagify Pro"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "tagifyPro.wrapWithTag",
+        "key": "alt+shift+w",
+        "when": "editorTextFocus && !editorReadonly"
+      },
+      {
+        "command": "tagifyPro.unwrapTag",
+        "key": "alt+shift+u",
+        "when": "editorTextFocus && !editorReadonly"
+      },
+      {
+        "command": "tagifyPro.jumpToMatchingTag",
+        "key": "alt+shift+j",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "tagifyPro.renameTag",
+        "key": "alt+shift+t",
+        "when": "editorTextFocus && !editorReadonly"
+      },
+      {
+        "command": "tagifyPro.selectElementContent",
+        "key": "alt+shift+e",
+        "when": "editorTextFocus"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "tagifyPro.wrapWithTag",
+          "when": "editorHasSelection && !editorReadonly",
+          "group": "1_modification@90"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Tagify Pro",
+      "properties": {
+        "tagifyPro.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Keep paired tags in sync while you type."
+        },
+        "tagifyPro.languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "html", "xml", "xsl", "xhtml", "svg", "php", "blade", "laravel-blade", "vue", "vue-html",
+            "svelte", "astro", "javascript", "javascriptreact", "typescript", "typescriptreact",
+            "handlebars", "razor", "aspnetcorerazor", "erb", "html.erb", "ejs", "twig", "jinja",
+            "django-html", "liquid", "nunjucks", "mdx", "jsp", "volt"
+          ],
+          "description": "Language identifiers where Tagify Pro is active."
+        },
+        "tagifyPro.maxFileSize": {
+          "type": "number",
+          "default": 1000000,
+          "minimum": 1000,
+          "description": "Files larger than this many characters are ignored to keep the editor fast."
+        },
+        "tagifyPro.highlight.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Highlight the matching tag of the element under the cursor."
+        },
+        "tagifyPro.highlight.style": {
+          "type": "string",
+          "enum": ["underline", "box", "background"],
+          "default": "underline",
+          "description": "Visual style used for the matching-tag highlight."
+        },
+        "tagifyPro.highlight.color": {
+          "type": "string",
+          "default": "",
+          "description": "Custom highlight color (for example #7C5CFF). Leave empty to follow the current theme."
+        },
+        "tagifyPro.statusBar.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the Tagify Pro status bar item."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "npm run compile && node --test out/test/tagParser.test.js out/test/syncEdits.test.js",
+    "package": "vsce package --no-dependencies --githubBranch main",
+    "publish:marketplace": "vsce publish --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/vscode": "^1.75.0",
+    "@vscode/vsce": "^2.32.0",
+    "typescript": "^5.4.5"
+  }
+}

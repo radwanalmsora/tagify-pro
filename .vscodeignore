@@ -1,0 +1,13 @@
+.github/**
+.vscode/**
+docs/**
+src/**
+out/test/**
+**/*.map
+**/*.ts
+node_modules/**
+tsconfig.json
+.gitignore
+CONTRIBUTING.md
+images/**
+!images/icon.png
