@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tagify Pro — paired tags, perfectly in sync</title>
+<meta name="description" content="Rename one HTML, JSX, Vue, Svelte, Astro or PHP tag and its partner follows instantly. A fast, dependency-free VS Code extension.">
+<meta name="theme-color" content="#0B1020">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237C5CFF'/%3E%3Cpath d='M24 20 12 32l12 12M40 20l12 12-12 12' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M35 14 29 50' stroke='%236EFFEB' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0B1020; --surface:#121935; --raise:#1A2348; --line:#27315F;
+  --violet:#7C5CFF; --mint:#6EFFEB; --pink:#FF79A0; --text:#E8EBFF; --muted:#9AA3D0;
+  --head:"Sora","Inter",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--ink);color:var(--text);font:400 1.0625rem/1.65 var(--body);overflow-x:hidden}
+a{color:var(--mint)}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1080px,100% - 2.5rem);margin-inline:auto}
+.glow{position:absolute;inset:0 0 auto 0;height:620px;z-index:-1;pointer-events:none;
+  background:radial-gradient(60% 70% at 85% 0%,rgba(124,92,255,.38),transparent 70%),
+             radial-gradient(45% 55% at 0% 40%,rgba(110,255,235,.14),transparent 70%)}
+header{padding:1.25rem 0}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.brand{display:flex;align-items:center;gap:.7rem;color:var(--text);text-decoration:none;font:700 1.15rem var(--head)}
+.brand svg{width:34px;height:34px}
+nav{display:flex;gap:1.4rem;font-size:.95rem}
+nav a{color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--text)}
+
+/* hero */
+.hero{padding:clamp(2.5rem,7vw,5.5rem) 0 clamp(3rem,7vw,5rem)}
+h1{font:800 clamp(2.6rem,8.2vw,5.4rem)/1.02 var(--head);letter-spacing:-.035em;max-width:13ch}
+.lede{margin-top:1.4rem;max-width:34rem;color:var(--muted);font-size:1.2rem}
+.cta{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.85rem 1.4rem;border-radius:12px;font:600 1rem var(--body);text-decoration:none;border:1.5px solid var(--line);color:var(--text);background:var(--surface);transition:transform .15s,border-color .15s}
+.btn:hover{transform:translateY(-2px);border-color:var(--violet)}
+.btn.primary{background:var(--violet);border-color:var(--violet);color:#fff}
+.btn.primary:hover{background:#8d72ff}
+
+/* the live editor */
+.editor{margin-top:clamp(2.5rem,6vw,4rem);max-width:640px;background:#0D1226;border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 80px -30px rgba(124,92,255,.55);overflow:hidden}
+.bar{display:flex;align-items:center;gap:.45rem;padding:.7rem 1rem;background:var(--surface);font-size:.85rem;color:var(--muted)}
+.bar i{width:11px;height:11px;border-radius:50%;background:#FF5F56}.bar i:nth-child(2){background:#FFBD2E}.bar i:nth-child(3){background:#27C93F}
+.bar span{margin-left:auto;margin-right:auto;transform:translateX(-18px)}
+.code{padding:1.2rem 1.2rem 1.3rem;font:400 clamp(.95rem,3.6vw,1.2rem)/2.1 var(--mono);color:var(--text);white-space:pre;overflow-x:auto}
+.p{color:#8791C4}.t{color:var(--pink)}.a{color:#78DCFF}.s{color:#A6E3A1}
+.ln{display:block}
+.in1{padding-left:2ch}.in2{padding-left:4ch}
+.nm{color:var(--mint);border-bottom:2px solid var(--mint)}
+#name{font:inherit;color:var(--mint);background:transparent;border:0;border-bottom:2px solid var(--mint);padding:0;width:3ch;min-width:1ch;outline:none;caret-color:#fff}
+#name:focus{background:rgba(110,255,235,.1)}
+.hint{display:flex;align-items:center;gap:.6rem;padding:.8rem 1.2rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 rgba(110,255,235,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(110,255,235,0)}100%{box-shadow:0 0 0 0 rgba(110,255,235,0)}}
+
+section{padding:clamp(3rem,7vw,5rem) 0;border-top:1px solid var(--line)}
+h2{font:700 clamp(1.8rem,5vw,2.7rem)/1.12 var(--head);letter-spacing:-.025em;max-width:20ch}
+.sub{color:var(--muted);margin-top:.8rem;max-width:36rem}
+
+.demos{display:grid;gap:1.5rem;margin-top:2.5rem}
+@media(min-width:860px){.demos{grid-template-columns:1fr 1fr}}
+figure img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#0D1226}
+figcaption{margin-top:.8rem;color:var(--muted);font-size:.95rem}
+figcaption b{color:var(--text);font-weight:600}
+
+dl{margin-top:2.2rem;display:grid;gap:0}
+.row{display:grid;gap:.3rem 2rem;padding:1.15rem 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+@media(min-width:760px){.row{grid-template-columns:15rem 1fr}}
+dt{font:600 1.08rem var(--head)}
+dd{color:var(--muted)}
+
+.table{margin-top:2rem;overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{text-align:left;padding:.85rem 1.1rem;border-top:1px solid var(--line);font-size:.98rem}
+thead th{border-top:0;background:var(--surface);font-weight:600;color:var(--muted)}
+kbd{font:600 .85rem var(--mono);background:var(--raise);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:.15rem .45rem;white-space:nowrap}
+
+.chips{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:2rem}
+.chips span{font:400 .95rem var(--mono);padding:.4rem .85rem;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.chips span.hot{border-color:var(--violet);color:#fff}
+
+ol.steps{margin-top:2rem;display:grid;gap:1rem;list-style:none;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:2.4rem 1fr;gap:1rem;align-items:start}
+ol.steps li::before{content:counter(s);display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;background:var(--violet);font:700 1rem var(--head)}
+.cmd{display:flex;align-items:center;gap:.6rem;margin-top:.6rem;background:#0D1226;border:1px solid var(--line);border-radius:12px;padding:.5rem .6rem .5rem 1rem;font:400 .9rem var(--mono);overflow-x:auto}
+.cmd code{white-space:nowrap;flex:1}
+.cmd button{font:600 .85rem var(--body);background:var(--raise);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:.4rem .8rem;cursor:pointer}
+.cmd button:hover{border-color:var(--mint)}
+
+footer{border-top:1px solid var(--line);padding:2.2rem 0 3rem;color:var(--muted);font-size:.95rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:1rem 2rem;justify-content:space-between}
+footer a{color:var(--muted)}footer a:hover{color:var(--text)}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Tagify Pro home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b2fb8"/><stop offset=".55" stop-color="#7C5CFF"/><stop offset="1" stop-color="#14c2d9"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#g)"/><path d="M24 21 12 32l12 11M40 21l12 11-12 11" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M35 15 29 49" stroke="#6EFFEB" stroke-width="5" stroke-linecap="round"/></svg>
+      Tagify Pro
+    </a>
+    <nav aria-label="Main">
+      <a href="#demo">Demos</a>
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/radwanalmsora/tagify-pro">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <h1>Rename one tag. The other follows.</h1>
+    <p class="lede">Tagify Pro keeps opening and closing tags identical while you type, in HTML, JSX, Vue, Svelte, Astro, PHP and more. No setup, no background process.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/radwanalmsora/tagify-pro/releases/latest">Download the .vsix</a>
+      <a class="btn" href="https://github.com/radwanalmsora/tagify-pro">View on GitHub</a>
+    </div>
+
+    <div class="editor" role="group" aria-label="Interactive demo: edit the tag name">
+      <div class="bar"><i></i><i></i><i></i><span>index.html</span></div>
+      <div class="code"><span class="ln"><span class="p">&lt;</span><span class="t">body</span><span class="p">&gt;</span></span><span class="ln in1"><span class="p">&lt;</span><input id="name" value="div" aria-label="Opening tag name" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="24"> <span class="a">class</span><span class="p">=</span><span class="s">"hero"</span><span class="p">&gt;</span></span><span class="ln in2"><span class="p">&lt;</span><span class="t">h1</span><span class="p">&gt;</span>Hello, world!<span class="p">&lt;/</span><span class="t">h1</span><span class="p">&gt;</span></span><span class="ln in1"><span class="p">&lt;/</span><span class="nm" id="mirror">div</span><span class="p">&gt;</span></span><span class="ln"><span class="p">&lt;/</span><span class="t">body</span><span class="p">&gt;</span></span></div>
+      <div class="hint"><span class="dot"></span><span id="hint">Watch the closing tag. Then click the opening tag and type your own name.</span></div>
+    </div>
+  </div>
+
+  <section id="demo">
+    <div class="wrap">
+      <h2>See it work on real code</h2>
+      <p class="sub">Every edit lands in the same undo step, so one Ctrl+Z puts everything back.</p>
+      <div class="demos">
+        <figure>
+          <img src="https://raw.githubusercontent.com/radwanalmsora/tagify-pro/main/images/demo-rename.gif" alt="Renaming a div to a section; the closing tag changes at the same time" width="880" height="420" loading="lazy">
+          <figcaption><b>Rename a pair.</b> Change <code>div</code> to <code>section</code> and the closing tag follows.</figcaption>
+        </figure>
+        <figure>
+          <img src="https://raw.githubusercontent.com/radwanalmsora/tagify-pro/main/images/demo-wrap.gif" alt="Wrapping two elements in a section with a class using Alt+Shift+W" width="880" height="420" loading="lazy">
+          <figcaption><b>Wrap a selection.</b> Type <code>section.hero</code> and both elements are wrapped.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Small tools you use all day</h2>
+      <dl>
+        <div class="row"><dt>Instant pair sync</dt><dd>Type in either tag. The partner updates immediately, including fragments (<code>&lt;&gt;</code> and <code>&lt;/&gt;</code>).</dd></div>
+        <div class="row"><dt>Matching-tag highlight</dt><dd>The partner of the tag under your cursor is underlined. Switch to a box or background style, or pick your own color.</dd></div>
+        <div class="row"><dt>Wrap and unwrap</dt><dd>Wrap with <code>ul.list#menu</code> style shortcuts (it writes <code>className</code> in JSX and TSX). Unwrap removes the surrounding pair and keeps the content.</dd></div>
+        <div class="row"><dt>Jump and expand</dt><dd>Jump to the partner tag, or expand the selection from inner content to the whole element to its parent.</dd></div>
+        <div class="row"><dt>Multi-cursor ready</dt><dd>Edit many tags at once. Every pair stays consistent.</dd></div>
+        <div class="row"><dt>Light on resources</dt><dd>Zero runtime dependencies. Ordinary typing is filtered out cheaply, and large files are skipped by a setting.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="keys">
+    <div class="wrap">
+      <h2>Shortcuts</h2>
+      <p class="sub">Rebind any of them in Keyboard Shortcuts.</p>
+      <div class="table">
+        <table>
+          <thead><tr><th>Command</th><th>Shortcut</th></tr></thead>
+          <tbody>
+            <tr><td>Wrap selection with tag</td><td><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd></td></tr>
+            <tr><td>Unwrap tag</td><td><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>U</kbd></td></tr>
+            <tr><td>Rename tag pair</td><td><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd></td></tr>
+            <tr><td>Jump to matching tag</td><td><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>J</kbd></td></tr>
+            <tr><td>Select element content</td><td><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="languages">
+    <div class="wrap">
+      <h2>Works where your markup lives</h2>
+      <div class="chips" aria-label="Supported languages">
+        <span class="hot">html</span><span class="hot">javascriptreact</span><span class="hot">typescriptreact</span><span class="hot">vue</span><span class="hot">svelte</span><span class="hot">astro</span><span class="hot">php</span>
+        <span>xml</span><span>svg</span><span>xhtml</span><span>blade</span><span>razor</span><span>erb</span><span>ejs</span><span>twig</span><span>jinja</span><span>liquid</span><span>handlebars</span><span>mdx</span><span>javascript</span><span>typescript</span>
+      </div>
+      <p class="sub">Missing yours? Add its language ID to the <code>tagifyPro.languages</code> setting.</p>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Install in a minute</h2>
+      <ol class="steps">
+        <li><div><b>Download</b> <code>tagify-pro-1.0.0.vsix</code> from the <a href="https://github.com/radwanalmsora/tagify-pro/releases/latest">latest release</a>.</div></li>
+        <li><div><b>Install it</b> from the terminal:
+          <div class="cmd"><code id="cmd">code --install-extension tagify-pro-1.0.0.vsix</code><button type="button" id="copy">Copy</button></div>
+          Or open the Extensions view, choose the <b>⋯</b> menu, then <b>Install from VSIX…</b></div></li>
+        <li><div><b>Open any HTML or JSX file</b> and rename a tag. The status bar shows <b>Tagify Pro</b> when it is active.</div></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Tagify Pro · MIT license · © Radwan Almsora</span>
+    <span><a href="https://github.com/radwanalmsora/tagify-pro">Source</a> · <a href="https://github.com/radwanalmsora/tagify-pro/issues">Report an issue</a> · <a href="https://github.com/radwanalmsora/tagify-pro/blob/main/CHANGELOG.md">Changelog</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var input=document.getElementById('name'),mirror=document.getElementById('mirror'),hint=document.getElementById('hint');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches,stopped=false;
+  function set(v){
+    input.value=v;
+    mirror.textContent=v;
+    input.style.width=Math.max(v.length,1)+'ch';
+  }
+  set('div');
+  input.addEventListener('input',function(){
+    var clean=input.value.replace(/[^A-Za-z0-9_.:\-]/g,'');
+    if(clean!==input.value)input.value=clean;
+    set(clean);
+  });
+  function stop(){
+    if(stopped)return;stopped=true;
+    hint.textContent='Your turn: edit the opening tag and the closing tag follows.';
+  }
+  input.addEventListener('focus',stop);
+  input.addEventListener('pointerdown',stop);
+  function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  async function loop(){
+    var names=['section','article','nav','main','div'];
+    var i=0;
+    await sleep(1400);
+    while(!stopped){
+      var next=names[i++%names.length];
+      while(input.value.length&&!stopped){set(input.value.slice(0,-1));await sleep(110)}
+      for(var k=1;k<=next.length&&!stopped;k++){set(next.slice(0,k));await sleep(140)}
+      await sleep(1700);
+    }
+  }
+  if(!reduce)loop();
+  var btn=document.getElementById('copy');
+  btn.addEventListener('click',function(){
+    var text=document.getElementById('cmd').textContent;
+    function done(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1800)}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,done)}else done();
+  });
+})();
+</script>
+</body>
+</html>
